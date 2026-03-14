@@ -1,0 +1,65 @@
+# docker-compose.yml — Multi-Agent Code Generator
+
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agent-swarm
+    ports:
+      - "8501:8501"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # Allow Docker-in-Docker for sandbox
+      - ./logs:/app/logs
+    environment:
+      # --- API Keys (set these in your .env file) ---
+      - HF_API_KEY=${HF_API_KEY}
+      - TAVILY_API_KEY=${TAVILY_API_KEY}
+
+      # --- LLM Configuration ---
+      - LLM_MODEL=${LLM_MODEL:-meta-llama/Meta-Llama-3-8B-Instruct}
+      - LLM_TEMPERATURE=${LLM_TEMPERATURE:-0.3}
+      - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-1024}
+
+      # --- Execution ---
+      - DOCKER_TIMEOUT=${DOCKER_TIMEOUT:-30}
+      - DOCKER_MEMORY_LIMIT=${DOCKER_MEMORY_LIMIT:-512m}
+
+      # --- Workflow ---
+      - MAX_ITERATIONS=${MAX_ITERATIONS:-3}
+      - MAX_CONCURRENT_TASKS=${MAX_CONCURRENT_TASKS:-4}
+      - WORKER_POOL_SIZE=${WORKER_POOL_SIZE:-4}
+      - DEFAULT_LANGUAGE=${DEFAULT_LANGUAGE:-PYTHON}
+
+      # --- Python ---
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+
+    networks:
+      - agent-net
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+networks:
+  agent-net:
+    driver: bridge
+
+volumes:
+  logs:
+    driver: local

@@ -1,0 +1,21 @@
+# requirements.txt — Multi-Agent Code Generator
+
+# Core agent framework
+langgraph>=0.1.0
+langchain>=0.1.0
+
+# LLM & HuggingFace
+huggingface-hub>=0.20.0
+requests>=2.31.0
+
+# Search tool
+tavily-python>=0.3.0
+
+# Docker sandbox execution
+docker>=7.0.0
+
+# Web interface
+streamlit>=1.32.0
+
+# Environment & config
+python-dotenv>=1.0.0
